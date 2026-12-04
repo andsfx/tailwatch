@@ -158,6 +158,7 @@ async function investigate(wallet) {
   // S5: news + insights linked via coin ids
   await step(5, 'Scan news/insights touching these tokens');
   const coinIds = [...new Set(top.filter((h) => h.coin_id).map((h) => h.coin_id))].slice(0, 6);
+  const headlineDedup = new Set();
   const headlines = [];
   if (coinIds.length) {
     const news = await call('news', `/news`, { q: `per_page=20`, fields: ['title', 'related_coin_ids', 'posted_at', 'url'] });
@@ -166,7 +167,8 @@ async function investigate(wallet) {
       const ids = n.related_coin_ids || [];
       const hit = coinIds.find((c) => ids.includes(c));
       if (!hit) continue;
-      headlines.push({ title: n.title, url: n.url, at: n.posted_at, coin_id: hit, source: n.source_name || 'news' });
+      const k = `${n.title}|${hit}`;
+      if (!headlineDedup.has(k)) { headlineDedup.add(k); headlines.push({ title: n.title, url: n.url, at: n.posted_at, coin_id: hit, source: n.source_name || 'news' }); }
     }
     const ins = await call('insights', `/insights`, { q: `per_page=20`, fields: ['title', 'related_coin_ids', 'posted_at', 'description'] });
     pushCite(ins.cite);
@@ -174,13 +176,17 @@ async function investigate(wallet) {
       const ids = n.related_coin_ids || [];
       const hit = coinIds.find((c) => ids.includes(c));
       if (!hit) continue;
-      headlines.push({ title: n.title, url: null, at: n.posted_at, coin_id: hit, source: 'insight', snippet: (n.description || '').slice(0, 160) });
+      const k = `${n.title}|${hit}`;
+      if (!headlineDedup.has(k)) { headlineDedup.add(k); headlines.push({ title: n.title, url: null, at: n.posted_at, coin_id: hit, source: 'insight', snippet: (n.description || '').slice(0, 160) }); }
     }
   }
+  // honesty note when the news feed covers none of these tokens
+  const newsCoverage = coinIds.filter((c) => headlines.some((hl) => hl.coin_id === c));
 
   // S6: price move since each of the 3 freshest headlines
   await step(6, 'Measure price move since each headline');
   const chartByCoin = new Map();
+  headlines.sort((a, b) => (Date.parse(b.at || 0) || 0) - (Date.parse(a.at || 0) || 0));
   for (const hl of headlines.slice(0, 3)) {
     if (!hl.at) continue;
     const from = Math.floor((Date.parse(hl.at) - 3600e3) / 1000);
@@ -223,6 +229,9 @@ async function investigate(wallet) {
   }
   const losers = verdicts.filter((v) => (v.realized_pnl_usd ?? 0) < -50 || (v.unrealized_pnl_usd ?? 0) < -50).sort((a, b2) => (a.realized_pnl_usd ?? 1e9) - (b2.realized_pnl_usd ?? 1e9));
   if (losers.length) B('Pain', `Biggest losses: ${losers.slice(0, 3).map((v) => `${v.symbol} ${v.realized_pnl_usd != null ? fmtUsd(v.realized_pnl_usd) + ' realized' : fmtUsd(v.unrealized_pnl_usd) + ' unrealized'}`).join(', ')}.`, [pnl.cite ? citations.indexOf(pnl.cite) : citations.length - 1]);
+  if (coinIds.length && !newsCoverage.length) {
+    B('Headlines', `The CoinGecko news feed returned nothing tied to ${coinIds.join(', ')} in the latest 20 items, so there are no fresh headlines to measure price moves against. Noted as a coverage gap rather than filled with unrelated news.`, [citations.map((c) => c.step).indexOf('news'), citations.map((c) => c.step).indexOf('insights')]);
+  }
   if (headlines.length) {
     B('Headlines touching holdings', headlines.slice(0, 3).map((hl) => `"${hl.title}" (${hl.source}, ${hl.at ? hl.at.slice(0, 10) : 'date n/a'})${hl.move_pct != null ? ` - ${hl.coin_id} moved ${hl.move_pct > 0 ? '+' : ''}${hl.move_pct.toFixed(1)}% since it dropped` : ''}`).join(' | '), citations.map((c, i) => i).filter((i) => ['news', 'insights', 'market_chart_range'].includes(citations[i].step)));
   }
@@ -239,6 +248,7 @@ async function investigate(wallet) {
     if (!h.native && h.liquidity_usd == null) unknowns.push(`exit liquidity unknown for ${h.symbol || h.token_address.slice(0, 6)}`);
     if (h.realized_pnl_usd == null && h.unrealized_pnl_usd == null && !h.native) unknowns.push(`no PnL row for ${h.symbol || h.token_address.slice(0, 6)}`);
   }
+  if (coinIds.length && !newsCoverage.length) unknowns.push(`no CoinGecko news/insight items matched ${coinIds.join(', ')} in the latest feed window`);
   if (totalHoldingsReported != null && totalHoldingsReported > holdings.length) unknowns.push(`API returned the top ${holdings.length} holdings of ${totalHoldingsReported} total; the rest are dust and not risk-scored`);
   const data_quality = { failed_calls: failed, unknowns: unknowns.slice(0, 12) };
 
