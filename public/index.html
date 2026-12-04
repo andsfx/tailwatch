@@ -55,6 +55,8 @@ const out = document.getElementById('out');
 const btn = document.getElementById('go');
 const fmtUsd = v => v == null ? 'n/a' : v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v/1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const authActiveClient = v => v != null && v !== 'no' && v !== '' && v !== 'none' && v !== false;
+const authKnownClient = v => v != null && v !== '';
 
 document.getElementById('f').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -86,7 +88,7 @@ function render(d) {
     '<td class="num">' + (v.price_change_24h == null ? '' : (v.price_change_24h > 0 ? '+' : '') + v.price_change_24h.toFixed(1) + '%') + '</td>' +
     '<td class="num">' + fmtUsd(v.liquidity_usd) + '</td>' +
     '<td class="num">' + (v.gt_score == null ? '-' : v.gt_score.toFixed(0)) + '</td>' +
-    '<td>' + (v.mint_authority ? 'YES' : 'no') + ' / ' + (v.freeze_authority ? 'YES' : 'no') + '</td>' +
+    '<td>' + (v.mint_authority == null ? '-' : authKnownClient(v.mint_authority) ? (authActiveClient(v.mint_authority) ? 'YES' : 'revoked') : '-') + ' / ' + (v.freeze_authority == null ? '-' : authKnownClient(v.freeze_authority) ? (authActiveClient(v.freeze_authority) ? 'YES' : 'revoked') : '-') + '</td>' +
     '<td><span class="badge ' + esc(v.verdict) + '">' + esc(v.verdict) + '</span>' +
     (v.reasons && v.reasons.length ? '<br><span style="color:var(--dim);font-size:11px">' + esc(v.reasons.join('; ')) + '</span>' : '') + '</td></tr>'
   ).join('');

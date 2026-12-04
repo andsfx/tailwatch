@@ -52,11 +52,14 @@ function makeClient(E) {
 
 // ---------- risk verdicts (Tail Watch's own calculations) ----------
 const RISK = { mint: 40, freeze: 30, thinExit: 25, lowGt: 15, extremeMove: 10 };
+// CoinGecko token info: "no" = revoked, pubkey = active, missing = unknown
+const authActive = (v) => v != null && v !== 'no' && v !== '' && v !== 'none' && v !== false;
+const authKnown = (v) => v != null && v !== '';
 function verdictFor(h) {
   const reasons = [];
   let points = 0;
-  if (h.mint_authority) { reasons.push(`mint authority active (${h.mint_authority}) - supply can be inflated`); points += RISK.mint; }
-  if (h.freeze_authority) { reasons.push(`freeze authority active - holdings can be frozen`); points += RISK.freeze; }
+  if (authActive(h.mint_authority)) { reasons.push(`mint authority active (${String(h.mint_authority).slice(0, 8)}...) - supply can be inflated`); points += RISK.mint; }
+  if (authActive(h.freeze_authority)) { reasons.push(`freeze authority active - holdings can be frozen`); points += RISK.freeze; }
   if (h.gt_score != null && h.gt_score < 30) { reasons.push(`GT Score ${h.gt_score.toFixed(0)} - very low data transparency`); points += RISK.lowGt; }
   if (h.liquidity_usd != null && h.value_usd != null && h.value_usd > 0) {
     const ratio = h.liquidity_usd / h.value_usd;
@@ -157,7 +160,7 @@ async function investigate(wallet) {
   const coinIds = [...new Set(top.filter((h) => h.coin_id).map((h) => h.coin_id))].slice(0, 6);
   const headlines = [];
   if (coinIds.length) {
-    const news = await call('news', `/news`, { q: `per_page=30`, fields: ['title', 'related_coin_ids', 'posted_at', 'url'] });
+    const news = await call('news', `/news`, { q: `per_page=20`, fields: ['title', 'related_coin_ids', 'posted_at', 'url'] });
     pushCite(news.cite);
     for (const n of (news.data || []).slice(0, 40)) {
       const ids = n.related_coin_ids || [];
@@ -165,7 +168,7 @@ async function investigate(wallet) {
       if (!hit) continue;
       headlines.push({ title: n.title, url: n.url, at: n.posted_at, coin_id: hit, source: n.source_name || 'news' });
     }
-    const ins = await call('insights', `/insights`, { q: `per_page=30`, fields: ['title', 'related_coin_ids', 'posted_at', 'description'] });
+    const ins = await call('insights', `/insights`, { q: `per_page=20`, fields: ['title', 'related_coin_ids', 'posted_at', 'description'] });
     pushCite(ins.cite);
     for (const n of (ins.data || []).slice(0, 40)) {
       const ids = n.related_coin_ids || [];
