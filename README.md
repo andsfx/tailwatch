@@ -57,7 +57,9 @@ Set all three `TAILWATCH_LLM_*` values to enable review, either as unquoted entr
 
 The [official track listing](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
 
-[Watch the demo](https://andsfx.github.io/tailwatch/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
+[Watch the demo](https://andsfx.github.io/tailwatch/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json) · [Published page QA](docs/evidence/pages-qa.json)
+
+The published page was re-checked after deployment with headless Chrome: HTTP 200 served from `main`/`docs`, nine citations rendered, replay re-ran the saved report with no API request, the page stayed within a 390 px viewport, and the MP4 loaded with finite metadata and playback. Open the project URL above; the user-site root `https://andsfx.github.io/` returns 404.
 
 **2m 37.9s** (157.916667 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 

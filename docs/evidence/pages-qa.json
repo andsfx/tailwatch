@@ -1,0 +1,46 @@
+{
+  "checked_at": "2026-12-04T13:17:05.665Z",
+  "scope": "Public GitHub Pages verification of both project sites. Headless Chrome ran from the Simular worker against the published URLs and recorded DOM state, console errors, network requests, replay and sorting interactions, 390px mobile width and MP4 metadata plus one playback. Independent GET requests were repeated from MAIN. No new investigation, analysis or collection was performed.",
+  "site": {
+    "url": "https://andsfx.github.io/tailwatch/",
+    "status": 200,
+    "published_bytes": 28423,
+    "published_sha256": "d3b45e4bf8ca09f02b9526e39b0c0d9a54c7376aae28185dda10aaaec9499052",
+    "matches_committed_docs_index": true,
+    "source": "branch main, directory /docs, build status built"
+  },
+  "export_reproducible": {
+    "command": "node scripts/export-pages.mjs",
+    "commit": "cf8dcf59d8ae611cb3368d34dd760e0a2b0b5b1f",
+    "reproduced_bytes_identical": true,
+    "generated_javascript_syntax_check": "pass"
+  },
+  "browser": {
+    "mode": "captured",
+    "notice_present": true,
+    "citations_rendered": 9,
+    "replay_button": "Replay captured report",
+    "wallet_input_readonly": true,
+    "citation_anchor_resolved": "#cite-1",
+    "score_displayed": "0",
+    "api_requests": 0,
+    "javascript_errors": 0,
+    "mobile": {
+      "viewport": 390,
+      "body_scroll_width": 390,
+      "document_scroll_width": 390
+    },
+    "video": {
+      "src": "https://andsfx.github.io/tailwatch/demo.mp4",
+      "duration_seconds": 157.916667,
+      "ready_state": 4,
+      "media_error": null,
+      "playback_seconds": 1.146102
+    }
+  },
+  "limitations": [
+    "The page replays the dated capture; it does not run a new investigation or write comparison snapshots.",
+    "The browser recorded one MP4 request as net::ERR_ABORTED; final metadata and playback succeeded.",
+    "https://andsfx.github.io/ returns 404. Open the published project paths."
+  ]
+}
