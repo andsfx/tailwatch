@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tail Watch - Solana wallet risk-change investigator</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg:#0a0c11; --panel:#11151e; --panel-2:#161b26; --line:#232a38; --line-soft:#1b2130;
+    --tx:#e7ebf3; --tx-2:#a9b2c3; --dim:#7d879b;
+    --ok:#3fb27f; --ok-bg:#0e2119; --warn:#d9a02a; --warn-bg:#241d0d; --bad:#e2555c; --bad-bg:#2a1214;
+    --accent:#6f9dff; --accent-dim:#26314a;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--tx);
+    font: 15px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgba(111,157,255,.28); color: #fff; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 20px 72px; }
+  header { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  h1 { font-size: 21px; letter-spacing: -.02em; margin: 0; font-weight: 650; }
+  .tag { font: 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent-dim); padding: 4px 7px; border-radius: 4px; }
+  .lede { color: var(--tx-2); font-size: 14px; max-width: 68ch; margin: 0 0 22px; }
+
+  form { display: flex; gap: 8px; }
+  .field { flex: 1; position: relative; min-width: 0; }
+  input {
+    width: 100%; background: var(--panel); border: 1px solid var(--line); color: var(--tx);
+    padding: 12px 13px; border-radius: 9px; font: 16px/1.4 var(--mono);
+    transition: border-color .15s ease, background .15s ease;
+  }
+  input::placeholder { color: var(--dim); }
+  input:hover { border-color: #2c3547; }
+  input:focus { border-color: var(--accent); background: var(--panel-2); outline: none; box-shadow: 0 0 0 3px rgba(111,157,255,.14); }
+  input[aria-invalid="true"] { border-color: var(--bad); }
+  button {
+    background: var(--accent); color: #08111f; border: 0; padding: 0 20px; border-radius: 9px;
+    font: 600 14px/1 var(--sans); cursor: pointer; white-space: nowrap;
+    transition: filter .15s ease, transform .08s ease;
+  }
+  button:hover:not(:disabled) { filter: brightness(1.08); }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .55; cursor: progress; }
+  .hintline { display: flex; gap: 6px; align-items: center; min-height: 20px; margin-top: 8px; font-size: 12px; color: var(--dim); }
+  .samples { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .sample {
+    background: none; border: 1px solid var(--line); color: var(--tx-2); padding: 4px 9px;
+    border-radius: 99px; font: 11px/1.4 var(--mono); cursor: pointer; transition: all .15s ease;
+  }
+  .sample:hover { border-color: var(--accent); color: var(--tx); }
+
+  #out { margin-top: 22px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-top: 14px; }
+  .card > h2 { font: 600 12px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--dim); margin: 0 0 12px; }
+
+  .verdict-head { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .gauge { display: flex; align-items: baseline; gap: 4px; }
+  .score { font: 650 40px/1 var(--sans); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .score.of { font: 400 14px/1 var(--mono); color: var(--dim); }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 99px; font: 700 11px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
+  .badge.high, .badge.INVESTIGATE { background: var(--bad-bg); color: var(--bad); }
+  .badge.elevated, .badge.WATCH { background: var(--warn-bg); color: var(--warn); }
+  .badge.normal, .badge.OK { background: var(--ok-bg); color: var(--ok); }
+  .badge.low, .badge.unknown, .badge.EMPTY, .badge.UNKNOWN { background: #1a1f2b; color: var(--tx-2); }
+  .head-meta { flex: 1; min-width: 240px; }
+  .head-meta .addr { font: 13px/1.4 var(--mono); color: var(--tx); word-break: break-all; }
+  .head-meta .sub { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  .statrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 2px; margin-top: 16px; }
+  .stat { padding: 10px 0; border-top: 1px solid var(--line-soft); }
+  .stat .k { font: 10px/1 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--dim); }
+  .stat .v { font: 600 17px/1.3 var(--sans); font-variant-numeric: tabular-nums; margin-top: 5px; }
+  .stat .v small { font-weight: 400; font-size: 11px; color: var(--dim); }
+
+  .brief { display: grid; gap: 16px; }
+  .brief section h3 { font: 600 13px/1.3 var(--sans); color: var(--tx); margin: 0 0 5px; }
+  .brief section p { margin: 0; color: var(--tx-2); font-size: 13.5px; }
+  .cite { display: inline-block; font: 600 9.5px/1 var(--mono); color: var(--accent); background: var(--accent-dim); padding: 2px 4px; border-radius: 3px; vertical-align: super; margin-left: 2px; text-decoration: none; }
+  .cite:hover { background: #31405f; }
+
+  .tablewrap { overflow-x: auto; margin: 0 -20px; padding: 0 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { text-align: left; font: 600 10px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--dim); padding: 0 10px 8px; font-weight: 600; white-space: nowrap; }
+  th.num, td.num { text-align: right; }
+  td { padding: 10px; border-top: 1px solid var(--line-soft); vertical-align: top; }
+  tr:hover td { background: rgba(255,255,255,.018); }
+  td.num { font: 12.5px/1.5 var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tok { display: flex; gap: 8px; align-items: baseline; }
+  .tok b { font-weight: 650; }
+  .tok .kind { font: 10px/1 var(--mono); color: var(--dim); }
+  .tokaddr { font: 10.5px/1.4 var(--mono); color: var(--dim); word-break: break-all; }
+  .auth { font: 11px/1.5 var(--mono); }
+  .auth .active { color: var(--bad); }
+  .auth .revoked { color: var(--ok); }
+  .auth .unknown { color: var(--warn); }
+  .why { color: var(--dim); font-size: 11px; margin-top: 3px; max-width: 30ch; }
+  .na { color: var(--dim); }
+  .brief p, .steps, .chip, .change-list, .delta-meta { overflow-wrap: anywhere; }
+  .delta-meta { font-size: 12.5px; color: var(--tx-2); margin: 8px 0 0; }
+  .change-list { padding-left: 18px; font-size: 13px; color: var(--tx-2); }
+  .change-list li + li { margin-top: 7px; }
+  .headline h3 { font-size: 14px; margin: 12px 0 4px; }
+  .badge.ai-ok { background: var(--accent-dim); color: var(--accent); }
+  .badge.ai-error, .badge.ai-rejected { background: var(--bad-bg); color: var(--bad); }
+  .badge.ai-disabled, .badge.ai-unavailable { background: #1a1f2b; color: var(--tx-2); }
+  .ai-status { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .ai-evidence { white-space: pre-wrap; overflow-wrap: anywhere; font: 11px/1.5 var(--mono); color: var(--tx-2); }
+  .ai-card details { margin-top: 14px; font-size: 12px; color: var(--tx-2); }
+  .ai-card section + section { border-top: 1px solid var(--line-soft); padding-top: 14px; }
+  .ai-card .brief p + p { margin-top: 5px; }
+  .card { min-width: 0; }
+  .wrap { min-width: 0; }
+  .badge.UNKNOWN { background: #241d0d; color: #e7bd60; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font: 11px/1.4 var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; color: var(--tx-2); }
+  .chip.ok { border-color: #1e3a2c; color: var(--ok); }
+  .chip.warn { border-color: #3a2f14; color: var(--warn); }
+  .chip.bad { border-color: #3a1c1f; color: var(--bad); }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 14px; font-size: 12.5px; }
+  .kv dt { color: var(--dim); font: 11px/1.6 var(--mono); }
+  .kv dd { margin: 0; color: var(--tx-2); }
+
+  ol.cites { list-style: none; margin: 0; padding: 0; font: 11.5px/1.6 var(--mono); }
+  ol.cites li { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line-soft); align-items: baseline; }
+  ol.cites li:first-child { border-top: 0; }
+  ol.cites .n { color: var(--dim); }
+  ol.cites .ep { color: var(--tx); word-break: break-all; }
+  ol.cites .ep .q { color: var(--dim); }
+  ol.cites .http { color: var(--ok); }
+  ol.cites .http.bad { color: var(--bad); }
+  ol.cites .ms { color: var(--dim); text-align: right; }
+
+  .steps { font: 11.5px/1.8 var(--mono); color: var(--tx-2); }
+  .steps .t { color: var(--dim); margin-right: 8px; }
+
+  .skeleton { display: grid; gap: 10px; }
+  .sk { height: 13px; border-radius: 4px; background: linear-gradient(90deg, var(--panel-2), #1d2330, var(--panel-2)); background-size: 200% 100%; animation: sweep 1.4s ease-in-out infinite; }
+  .sk.w40 { width: 40%; } .sk.w70 { width: 70%; } .sk.w90 { width: 90%; }
+  @keyframes sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @media (prefers-reduced-motion: reduce) { .sk { animation: none; } button { transition: none; } }
+
+  .err { border-color: #3a1c1f; }
+  .err p { margin: 0; color: var(--bad); font-size: 13.5px; }
+  .err .fix { color: var(--tx-2); margin-top: 6px; font-size: 12.5px; }
+
+  .foot { margin-top: 30px; color: var(--dim); font-size: 12px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .foot a { color: var(--accent); text-decoration: none; text-underline-offset: 2px; }
+  .foot a:hover { text-decoration: underline; }
+  .foot .dot { color: var(--line); }
+
+  @media (max-width: 620px) {
+    .wrap { padding: 24px 14px 56px; }
+    form { flex-direction: column; }
+    button { padding: 13px; }
+    .tablewrap { margin: 0 -14px; padding: 0 14px; }
+    .kv { grid-template-columns: 1fr; gap: 2px; }
+    .kv dd { margin-bottom: 8px; }
+    ol.cites li { grid-template-columns: 22px 1fr; }
+    ol.cites .http, ol.cites .ms { display: none; }
+    .score { font-size: 32px; }
+  }
+</style>
+</head>
+<body data-mode="captured">
+<div class="wrap">
+  <header>
+    <h1>Tail Watch</h1>
+    <span class="tag">Solana · CoinGecko on-chain</span>
+  </header>
+  <p class="lede">Explore a recorded Solana wallet investigation across balances, token authorities, exit liquidity, PnL and linked headlines. Each score input links to the API call that produced it.</p>
+
+  <div class="card" role="note" id="capture-notice">
+    <h2>Recorded report</h2>
+    <p>Captured <time datetime="2026-12-04T09:09:29.267Z">2026-12-04 09:09:29.267 UTC</time>. This page replays that saved report. New wallet investigations require the Node.js server described in the repository.</p>
+    <p><a href="https://github.com/andsfx/tailwatch#quick-start">Source and setup</a> · <a href="evidence/tailwatch-public-live.json">Original report JSON</a> · <a href="#walkthrough">Video walkthrough</a></p>
+  </div>
+  <form id="f" novalidate>
+    <div class="field">
+      <input id="w" name="wallet" readonly placeholder="Solana wallet address (base58)" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Solana wallet address">
+    </div>
+    <button id="go" type="submit">Replay captured report</button>
+  </form>
+  <div class="hintline">
+    <span class="samples" id="samples" hidden></span>
+  </div>
+
+  <div id="out" aria-live="polite"></div>
+
+  <section class="card" id="walkthrough">
+    <h2>Recorded video walkthrough</h2>
+    <p>2m 37.9s. English narration of the dated report shown above.</p>
+    <video controls preload="metadata" playsinline style="display:block;width:100%;border-radius:8px" src="demo.mp4">Your browser does not support video playback. <a href="demo.mp4">Download the MP4</a>.</video>
+    <p><a href="demo.mp4">Open or download the video</a></p>
+  </section>
+  <div class="foot">
+    <span>Data from the <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>.</span>
+    <span class="dot">·</span>
+    <span>Verdicts and scores are Tail Watch's own model, not CoinGecko fields.</span>
+    <span class="dot">·</span>
+    <span>The AI review cites observed API evidence and never changes that score.</span>
+    <span class="dot">·</span>
+    <span>Built for Long Tail, a Solana hackathon by CoinGecko API and Superteam.</span>
+  </div>
+</div>
+
+<script>
+const out = document.getElementById('out');
+const form = document.getElementById('f');
+const btn = document.getElementById('go');
+const input = document.getElementById('w');
+
+const BASE58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const fmtUsd = v => v == null ? null : (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) < 1 ? 4 : 2 });
+const usd = v => fmtUsd(v) ?? '<span class="na">n/a</span>';
+const pct = v => v == null ? '<span class="na">n/a</span>' : (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = (a, n = 6) => !a ? '?' : a.length <= n * 2 + 3 ? a : a.slice(0, n) + '…' + a.slice(-4);
+const clock = iso => { try { return new Date(iso).toISOString().slice(11, 19); } catch { return ''; } };
+
+const SAMPLES = [
+  { label: 'sample: whale', addr: 'cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn' },
+];
+const samplesEl = document.getElementById('samples');
+SAMPLES.forEach(s => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'sample'; b.textContent = s.label;
+  b.title = s.addr;
+  b.addEventListener('click', () => { input.value = s.addr; input.focus(); input.setSelectionRange(s.addr.length, s.addr.length); });
+  samplesEl.appendChild(b);
+});
+
+function skeleton() {
+  out.innerHTML =
+    '<div class="card"><h2>Loading recorded report</h2><div class="skeleton">' +
+    '<div class="sk w40"></div><div class="sk w90"></div><div class="sk w70"></div><div class="sk w90"></div>' +
+    '</div><div class="hintline" id="live"></div></div>';
+}
+function stage(text) { const el = document.getElementById('live'); if (el) el.textContent = text; }
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const wallet = input.value.trim();
+  if (!BASE58.test(wallet)) {
+    input.setAttribute('aria-invalid', 'true');
+    out.innerHTML = '<div class="card err"><p>That is not a Solana address.</p><p class="fix">A Solana address is 32 to 44 base58 characters, no spaces or dashes. Check the paste and try again.</p></div>';
+    input.focus();
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  btn.disabled = true; btn.textContent = 'Loading recorded report…';
+  skeleton();
+  stage('Loading the saved API evidence. No new investigation is being run.');
+  const t0 = performance.now();
+  try {
+    const r = await fetch('evidence/tailwatch-public-live.json', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(180000) });
+    const d = await r.json().catch(() => ({ error: 'The server returned a response that was not JSON (HTTP ' + r.status + ').' }));
+    if (!r.ok || d.error) {
+      out.innerHTML = '<div class="card err"><p>' + esc(d.error || 'HTTP ' + r.status) + '</p><p class="fix">The wallet was not checked. Nothing here says the wallet is clean.</p></div>';
+      return;
+    }
+    render(d, Math.round(performance.now() - t0));
+  } catch (err) {
+    out.innerHTML = '<div class="card err"><p>Could not load the recorded report. Reload the page or open the original report JSON above.</p><p class="fix">' + esc(String(err && err.message || err)) + '</p></div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Replay captured report';
+  }
+});
+
+function citeLink(n, cites) {
+  const c = cites[n];
+  if (!c) return '';
+  const label = (c.endpoint || '').split('/').slice(-1)[0] || c.step;
+  const title = (c.endpoint || '') + (c.params ? ' ?' + c.params : '') + (c.error ? ' - failed: ' + c.error : ' - HTTP ' + c.http);
+  return '<a class="cite" href="#cite-' + (n + 1) + '" title="' + esc(title) + '">' + (n + 1) + '</a>';
+}
+
+function renderBrief(text, cites) {
+  // citation markers are pre-rendered as [n] by the server; convert to numbered links
+  const withLinks = String(text).replace(/\[(\d+)\]/g, (m, n) => {
+    const idx = Number(n);
+    return idx >= 0 && idx < cites.length ? citeLink(idx, cites) : esc(m);
+  });
+  return withLinks.replace(/&lt;span class="na"&gt;/g, '<span class="na">').replace(/&lt;\/span&gt;/g, '</span>');
+}
+
+function authorityCell(a) {
+  if (!a || a.mint === 'not applicable') return '<span class="na">n/a (native)</span>';
+  const word = v => v === 'active' ? '<span class="active">ACTIVE</span>' : v === 'revoked' ? '<span class="revoked">revoked</span>' : '<span class="unknown">unknown</span>';
+  return '<span class="auth">mint ' + word(a.mint) + '<br>freeze ' + word(a.freeze) + '</span>';
+}
+
+function renderAiBrief(a, cites) {
+  if (!a || typeof a !== 'object') return '';
+  const status = ['ok', 'disabled', 'unavailable', 'error', 'rejected'].includes(a.status) ? a.status : 'unavailable';
+  const model = a.model ? '<span class="chip">' + esc(a.model) + '</span>' : '';
+  const err = a.error && a.error.message
+    ? '<p class="delta-meta" role="status">Not an AI review: ' + esc(a.error.message) + (a.error.code ? ' <span class="chip">' + esc(a.error.code) + '</span>' : '') + '</p>'
+    : '';
+  const scope = '<p class="delta-meta">' + esc(a.scope || 'Bounded read-only AI review.') + '</p>';
+  if (status !== 'ok') {
+    return '<div class="card ai-card"><h2>AI investigative review</h2><div class="ai-status">' +
+      '<span class="badge ai-' + status + '">AI ' + status.toUpperCase() + '</span>' + model + '</div>' + err + scope +
+      '<p class="delta-meta">The findings and score above come from Tail Watch rules, not a model. No AI result is substituted when this check is disabled or fails.</p></div>';
+  }
+  const aiCite = id => {
+    const c = (a.citations || []).find(c => c.id === id);
+    return Number.isInteger(c?.citation_index) ? citeLink(c.citation_index, cites) : '';
+  };
+  const findings = (a.findings || []).map(f =>
+    '<section><h3>' + esc(f.heading) + '</h3><p>' + esc(f.interpretation) + (f.cites || []).map(aiCite).join('') + '</p>' +
+    '<p><b>Why prioritized:</b> ' + esc(f.rationale) + ' <span class="chip">' + esc(f.focus.replaceAll('_', ' ')) + '</span></p>' +
+    '<p><b>What it does not establish:</b> ' + esc(f.caveat) + '</p></section>').join('');
+  const tasks = (a.follow_up_tasks || []).map(t =>
+    '<li><b>' + esc(t.gap_id) + '</b> - ' + esc(t.question) + ' <span class="chip">pending</span>' +
+    '<div class="why">' + esc(t.why) + (t.cites || []).map(aiCite).join('') + '</div></li>').join('');
+  const caveats = (a.caveats || []).map(c => '<li>' + esc(c) + '</li>').join('');
+  const gaps = (a.gaps || []).map(g => esc(g.id) + ' ' + esc(g.kind.replaceAll('_', ' ')) + ': ' + esc(g.detail)).join('\n');
+  return '<div class="card ai-card"><h2>AI investigative review</h2>' +
+    '<div class="ai-status"><span class="badge ai-ok">AI REVIEW · VERIFIED CITATIONS</span>' + model +
+      '<span class="chip">' + esc(String(a.elapsed_ms ?? '?')) + 'ms</span><span class="chip">' + esc(String(a.requests ?? 0)) + ' request</span></div>' +
+    scope + err +
+    '<div class="brief">' + findings + '</div>' +
+    (tasks ? '<h3 style="margin:16px 0 4px;font-size:13px">Pending follow-up questions</h3><ul class="change-list">' + tasks + '</ul>' : '') +
+    (caveats ? '<h3 style="margin:16px 0 4px;font-size:13px">Overall uncertainty</h3><ul class="change-list">' + caveats + '</ul>' : '') +
+    (gaps ? '<details><summary>Evidence gaps supplied to the model</summary><div class="ai-evidence">' + gaps + '</div></details>' : '') +
+    '<p class="delta-meta" style="margin-top:14px">Grounded in ' + esc(String((a.citations || []).length)) + ' cited API observation(s). The rules score and every verdict above are unchanged and authoritative. Follow-up questions were not executed.</p></div>';
+}
+
+function render(d, msClient) {
+  const cites = d.citations || [];
+  const ov = d.overall || {};
+  const lvl = (ov.level || '').toLowerCase();
+  const level = ['high','elevated','low','normal','unknown'].includes(lvl) ? lvl : 'unknown';
+  const score = ov.score == null ? 'n/a' : ov.score;
+  const cov = d.coverage || {};
+  const dq = d.data_quality || {};
+
+  const head =
+    '<div class="card">' +
+      '<div class="verdict-head">' +
+        '<div>' +
+          '<div class="gauge"><span class="score">' + esc(score) + '</span><span class="score of">/100</span></div>' +
+          '<div class="badge ' + esc(level) + '" style="margin-top:8px">' + esc(ov.verdict || 'UNKNOWN') + '</div>' +
+        '</div>' +
+        '<div class="head-meta">' +
+          '<div class="addr">' + esc(d.wallet) + '</div>' +
+          '<div class="sub">' + (d.holdings_n ?? 0) + ' valued position' + (d.holdings_n === 1 ? '' : 's') +
+            (d.total_holdings_reported != null ? ' · API reports ' + d.total_holdings_reported + ' total' : '') +
+            ' · checked ' + esc(String(d.generated_at || '').replace('T', ' ').slice(0, 16)) + ' UTC</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="statrow">' +
+        '<div class="stat"><div class="k">Portfolio value</div><div class="v">' + usd(d.total_value_usd) + '</div></div>' +
+        '<div class="stat"><div class="k">Scored positions</div><div class="v">' + (cov.scored_positions ?? 'n/a') + (cov.unscored_positions ? ' <small>+' + cov.unscored_positions + ' unscored</small>' : '') + '</div></div>' +
+        '<div class="stat"><div class="k">Unscored value</div><div class="v">' + (cov.unscored_share_pct != null ? cov.unscored_share_pct + '<small>%</small>' : '<span class="na">n/a</span>') + '</div></div>' +
+        '<div class="stat"><div class="k">API calls</div><div class="v">' + cites.length + ' <small>' + (dq.failed_calls && dq.failed_calls.length ? dq.failed_calls.length + ' failed' : 'all answered') + '</small></div></div>' +
+        '<div class="stat"><div class="k">Run time</div><div class="v">' + ((d.elapsed_ms ?? msClient) / 1000).toFixed(1) + '<small>s</small></div></div>' +
+      '</div>' +
+    '</div>';
+
+  const briefCard = (d.brief && d.brief.length)
+    ? '<div class="card"><h2>Findings</h2><div class="brief">' +
+      d.brief.map(b => '<section><h3>' + esc(b.heading) + '</h3><p>' + esc(b.text) + (b.cites || []).map(i => citeLink(i, cites)).join('') + '</p></section>').join('') +
+      '</div></div>'
+    : '';
+
+  const rows = (d.verdicts || []).map(v => {
+    const details = [...(v.reasons || []), ...(v.missing_inputs?.length ? ['Missing: ' + v.missing_inputs.join(', ')] : [])];
+    const reasons = details.length ? '<div class="why">' + esc(details.join('; ')) + '</div>' : '';
+    return '<tr>' +
+      '<td><div class="tok"><b>' + esc(v.symbol) + '</b>' + (v.native ? '<span class="kind">native</span>' : '') + '</div>' +
+        '<div class="tokaddr">' + esc(short(v.token_address, 6)) + '</div></td>' +
+      '<td class="num">' + usd(v.value_usd) + '</td>' +
+      '<td class="num">' + (v.share_pct == null ? '<span class="na">n/a</span>' : v.share_pct.toFixed(1) + '%') + '</td>' +
+      '<td class="num">' + pct(v.price_change_24h) + '</td>' +
+      '<td class="num">' + (v.native ? '<span class="na">n/a</span>' : usd(v.liquidity_usd)) + '</td>' +
+      '<td class="num">' + (v.gt_score == null ? '<span class="na">n/a</span>' : v.gt_score.toFixed(0)) + '</td>' +
+      '<td>' + authorityCell(v.authority_status) + '</td>' +
+      '<td><span class="badge ' + esc(v.verdict) + '">' + esc(v.verdict) + '</span>' + reasons + '</td>' +
+    '</tr>';
+  }).join('');
+  const tableCard = rows
+    ? '<div class="card"><h2>Positions · value-weighted verdicts</h2><div class="tablewrap"><table><thead><tr>' +
+      '<th>Token</th><th class="num">Value</th><th class="num">Share</th><th class="num">24h</th><th class="num">Exit liq</th><th class="num">GT</th><th>Authority</th><th>Verdict</th>' +
+      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>'
+    : '';
+
+  let coverageCard = '';
+  if ((dq.checks_skipped && dq.checks_skipped.length) || (dq.failed_calls && dq.failed_calls.length) || (dq.unknowns && dq.unknowns.length) || (dq.warnings && dq.warnings.length)) {
+    const chips = [];
+    (dq.warnings || []).forEach(w => chips.push('<span class="chip warn">' + esc(w) + '</span>'));
+    (dq.failed_calls || []).forEach(f => chips.push('<span class="chip bad">failed: ' + esc(f) + '</span>'));
+    const skipped = (dq.checks_skipped || []).map(s => '<li>' + esc(s) + '</li>').join('');
+    const unknown = (dq.unknowns || []).map(s => '<li>' + esc(s) + '</li>').join('');
+    coverageCard = '<div class="card"><h2>Coverage and gaps</h2>' +
+      (chips.length ? '<div class="chips">' + chips.join('') + '</div>' : '') +
+      (skipped ? '<p style="margin:14px 0 4px;color:var(--tx-2);font-size:12.5px">Checks not fully applied:</p><ul style="margin:0;padding-left:18px;color:var(--dim);font-size:12.5px">' + skipped + '</ul>' : '') +
+      (unknown ? '<p style="margin:14px 0 4px;color:var(--tx-2);font-size:12.5px">Unknown values:</p><ul style="margin:0;padding-left:18px;color:var(--dim);font-size:12.5px">' + unknown + '</ul>' : '') +
+      '</div>';
+  }
+
+  const stepsCard = (d.steps && d.steps.length)
+    ? '<div class="card"><h2>Investigation trace</h2><div class="steps">' +
+      d.steps.map(s => '<div><span class="t">' + esc(clock(s.at)) + '</span>' + esc(s.label) + '</div>').join('') + '</div></div>'
+    : '';
+
+  const citesCard = (cites.length)
+    ? '<div class="card"><h2>Citations · ' + cites.length + ' API calls</h2><ol class="cites">' +
+      cites.map((c, i) => '<li id="cite-' + (i + 1) + '"><span class="n">[' + (i + 1) + ']</span>' +
+        '<span class="ep">' + esc(c.endpoint) + (c.params ? ' <span class="q">?' + esc(c.params) + '</span>' : '') + '</span>' +
+        '<span class="http' + (c.error ? ' bad' : '') + '">' + (c.error ? 'FAILED' : 'HTTP ' + c.http) + '</span>' +
+        '<span class="ms">' + (c.ms != null ? c.ms + 'ms' : '') + '</span></li>').join('') +
+      '</ol></div>'
+    : '';
+
+  const emptyCard = !(d.brief && d.brief.length) && !rows
+    ? '<div class="card"><h2>No valued holdings</h2><p style="margin:0;color:var(--tx-2);font-size:13.5px">' + esc(d.note || 'The API returned no valued holdings for this wallet.') + '</p></div>'
+    : '';
+
+  const delta = d.delta || {};
+  const deltaCard = '<div class="card" id="changes"><h2>Changes since previous check</h2>' +
+    (delta.baseline_at ? '<p class="delta-meta">Compared with ' + esc(delta.baseline_at.replace('T', ' ').slice(0, 19)) + ' UTC. Portfolio change ' + usd(delta.value_change_usd) + '; score change ' + (delta.score_change == null ? 'n/a' : esc(Number(delta.score_change).toFixed(1))) + '.</p>' : '') +
+    ((delta.changes || []).length ? '<ul class="change-list">' + delta.changes.map(c => '<li><b>' + esc(c.symbol) + '</b> ' + esc(c.field.replaceAll('_', ' ')) + ': ' + esc(c.before ?? 'not observed') + ' to ' + esc(c.after ?? 'not observed') + (c.change_pct == null ? '' : ' (' + pct(c.change_pct) + ')') + '</li>').join('') + '</ul>' : '<p class="delta-meta">' + (delta.baseline_at ? 'No changes crossed the displayed thresholds.' : 'No previous observation yet.') + '</p>') +
+    '<p class="delta-meta">' + esc(delta.note || 'Snapshots are saved after successful balance checks.') + '</p></div>';
+  const headlinesCard = (d.headlines || []).length ? '<div class="card" id="headlines"><h2>Headlines linked to holdings</h2>' + d.headlines.slice(0, 8).map(h => '<section class="headline"><h3>' + esc(h.title) + '</h3><p class="delta-meta">' + esc(h.coin_id) + ' - ' + esc(h.source) + ' - ' + esc(h.at || 'date unavailable') + (h.move_pct == null ? '' : ' - price change since first available post-headline sample ' + pct(h.move_pct)) + '</p></section>').join('') + '</div>' : '';
+  out.innerHTML = head + emptyCard + deltaCard + briefCard + renderAiBrief(d.ai_brief, cites) + tableCard + headlinesCard + coverageCard + stepsCard + citesCard;
+}
+input.value = "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn";
+form.requestSubmit();
+</script>
+</body>
+</html>

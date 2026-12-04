@@ -22,9 +22,9 @@ https://github.com/andsfx/tailwatch
 
 ## Live demo URL
 
-https://leasing-pumps-memo-certain.trycloudflare.com/tailwatch/
+https://andsfx.github.io/tailwatch/
 
-This is a temporary Cloudflare quick-tunnel preview. Its origin can change after a restart, and it depends on the worker and upstream API being available. Keep the trailing `/tailwatch/` path. If the preview is unavailable, the repository README explains how to run the same application with a suitable CoinGecko API key.
+This GitHub Pages demo automatically renders the real saved report generated at **2026-12-04 09:09:29.267 UTC**, including citations and the supplied-evidence AI review. It replays that dated report, without performing new API calls or accepting new wallet investigations. The repository README explains how to run the Node.js application with a suitable CoinGecko API key for new checks. The hosted page and MP4 do not depend on the worker or a tunnel.
 
 ## Demo video
 
@@ -32,7 +32,7 @@ This is a temporary Cloudflare quick-tunnel preview. Its origin can change after
 
 MP4 preview for review and download:
 
-https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4
+https://andsfx.github.io/tailwatch/demo.mp4
 
 GitHub MP4 download:
 
@@ -42,7 +42,7 @@ https://github.com/andsfx/tailwatch/raw/refs/heads/main/docs/demo.mp4
 
 Duration: **157.916667 seconds (2m 37.9s)**, within the three-minute limit. Format: **1920 x 1080 at 24 fps**, H.264 video and AAC stereo audio at 48 kHz. The rendered MP4 passed a complete FFmpeg decode.
 
-The worker-rendered video combines section screenshots with English narration. It presents the real public report generated at `2026-12-04T09:09:29.267Z`, including the deterministic score, coverage, position checks, optional supplied-evidence review and source trace. It is a walkthrough of that dated capture, not a screencast of a new investigation. Browser playback shares the temporary tunnel described above; the GitHub link provides the repository download.
+The worker-rendered video combines section screenshots with English narration. It presents the real public report generated at `2026-12-04T09:09:29.267Z`, including the deterministic score, coverage, position checks, optional supplied-evidence review and source trace. It is a walkthrough of that dated capture, not a screencast of a new investigation. Browser playback is hosted on GitHub Pages; the GitHub repository link provides a download copy.
 
 ## Problem and intended users
 

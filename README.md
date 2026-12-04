@@ -4,9 +4,9 @@ Tail Watch turns a public Solana wallet address into a cited investigation of to
 
 Built for [Long Tail: A Solana Hackathon](https://superteam.fun/earn/hackathon/long-tail) by CoinGecko API and Superteam. Intended track: **AI Agents**. Deterministic CoinGecko orchestration gathers observations; the optional LLM orders short findings and pending read-only questions using only that supplied evidence. The rules score and verdicts stay deterministic.
 
-[Public repository](https://github.com/andsfx/tailwatch) · [Live preview](https://leasing-pumps-memo-certain.trycloudflare.com/tailwatch/) · [Watch demo (2m 37.9s)](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4) · [Submission answers](docs/SUBMISSION.md)
+[Public repository](https://github.com/andsfx/tailwatch) · [Web demo (recorded report)](https://andsfx.github.io/tailwatch/) · [Watch demo (2m 37.9s)](https://andsfx.github.io/tailwatch/demo.mp4) · [Submission answers](docs/SUBMISSION.md)
 
-The preview and browser playback use a temporary Cloudflare quick tunnel. Its origin can change after a restart; retain the trailing `/tailwatch/` path for the app. The recorded demo also has a [GitHub MP4 download](https://github.com/andsfx/tailwatch/raw/refs/heads/main/docs/demo.mp4).
+The GitHub Pages demo renders the real report captured at **2026-12-04 09:09:29.267 UTC**, including its citations and optional AI review. It automatically loads the saved example and does not run new investigations. New wallet checks require the Node.js server and a suitable API key using the setup below. The page and [video](https://andsfx.github.io/tailwatch/demo.mp4) are hosted on GitHub, independently of the worker or a tunnel. A [GitHub MP4 download](https://github.com/andsfx/tailwatch/raw/refs/heads/main/docs/demo.mp4) is also available.
 
 ## What you can investigate
 
@@ -57,7 +57,7 @@ Set all three `TAILWATCH_LLM_*` values to enable review, either as unquoted entr
 
 The [official track listing](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
 
-[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
+[Watch the demo](https://andsfx.github.io/tailwatch/demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
 
 **2m 37.9s** (157.916667 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 
@@ -65,10 +65,10 @@ The video combines section screenshots with English narration, rendered on the w
 
 ## Demo walkthrough
 
-1. Open the preview or your local server. Paste the public example wallet `cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn`, or select **sample: whale**, then **Investigate**. This address is public example data, not a request for wallet credentials.
+1. Open the GitHub Pages demo to inspect the automatically loaded, dated example report. To run a new investigation, start your local server, paste the public example wallet `cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn`, or select **sample: whale**, then **Investigate**. This address is public example data, not a request for wallet credentials.
 2. Read the score alongside **Scored positions**, **Unscored value**, API call status and the report timestamp. The finding text links to source-call rows.
 3. Inspect **Positions · value-weighted verdicts** and **Coverage and gaps**. Native SOL and wrapped SOL are separate positions; missing values remain `n/a` or unknown.
-4. Run the same wallet again. **Changes since previous check** identifies the saved baseline, qualifying field changes, portfolio-value change and score change. A first check has no baseline; an unchanged repeat can legitimately have no displayed changes.
+4. On your local server, run the same wallet again. **Changes since previous check** identifies the saved baseline, qualifying field changes, portfolio-value change and score change. A first check has no baseline; an unchanged repeat can legitimately have no displayed changes. The GitHub Pages demo replays the captured comparison without writing new snapshots.
 5. Inspect **AI investigative review**. When enabled and accepted, it shows the model, ordered findings, rationale, caveats and citation links. Follow-up questions are marked **pending** and have not been executed. When review is disabled or fails, its status and reason appear alongside the base report.
 6. Inspect **Investigation trace** and **Citations**. In the JSON response, each citation also records the requested fields and any extracted evidence. A failed or skipped check must not be interpreted as a pass.
 
