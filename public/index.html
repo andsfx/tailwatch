@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tail Watch - Solana wallet risk-change investigator</title>
+<style>
+  :root { --bg:#0b0e14; --card:#121722; --line:#1f2633; --tx:#e8ecf3; --dim:#8b94a7; --ok:#2fbf71; --warn:#e5a50a; --bad:#e5484d; --accent:#4f8cff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:15px/1.5 ui-monospace,'SF Mono',Menlo,Consolas,monospace; }
+  .wrap { max-width:880px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font-size:22px; margin:0 0 4px; letter-spacing:-.5px; }
+  .sub { color:var(--dim); font-size:13px; margin-bottom:22px; }
+  .row { display:flex; gap:8px; }
+  input { flex:1; background:var(--card); border:1px solid var(--line); color:var(--tx); padding:11px 12px; border-radius:8px; font:inherit; font-size:14px; }
+  button { background:var(--accent); border:0; color:#fff; padding:11px 18px; border-radius:8px; font:inherit; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-top:14px; }
+  .overall { display:flex; align-items:baseline; gap:14px; }
+  .score { font-size:34px; font-weight:700; }
+  .badge { padding:3px 10px; border-radius:99px; font-size:12px; font-weight:700; }
+  .HIGH, .INVESTIGATE { background:#3a1518; color:var(--bad); }
+  .ELEVATED, .WATCH { background:#3a2d10; color:var(--warn); }
+  .NORMAL, .OK { background:#12291c; color:var(--ok); }
+  .brief h3 { margin:14px 0 4px; font-size:14px; color:var(--accent); }
+  .brief p { margin:2px 0 10px; color:var(--tx); white-space:pre-wrap; }
+  .cite { color:var(--dim); font-size:11px; vertical-align:super; cursor:default; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--dim); font-weight:600; padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; }
+  .steps { font-size:12px; color:var(--dim); }
+  .steps div { margin:2px 0; }
+  .cites { font-size:11px; color:var(--dim); }
+  .cites li { margin:3px 0; }
+  .foot { margin-top:26px; color:var(--dim); font-size:12px; }
+  .foot a { color:var(--accent); text-decoration:none; }
+  .err { color:var(--bad); }
+  .spin { color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tail Watch</h1>
+  <div class="sub">Solana wallet risk-change investigator. Every number below is cited to the CoinGecko API call that produced it. Verdicts and scores are Tail Watch's own calculations, not CoinGecko fields.</div>
+  <form class="row" id="f">
+    <input id="w" placeholder="Solana wallet address" spellcheck="false" autocomplete="off">
+    <button id="go">Investigate</button>
+  </form>
+  <div id="out"></div>
+  <div class="foot">Market and on-chain data from the <a href="https://www.coingecko.com/en/api">CoinGecko API</a>. Built for Long Tail: a Solana hackathon by CoinGecko API and Superteam.</div>
+</div>
+<script>
+const out = document.getElementById('out');
+const btn = document.getElementById('go');
+const fmtUsd = v => v == null ? 'n/a' : v >= 1e9 ? '$' + (v/1e9).toFixed(2) + 'B' : v >= 1e6 ? '$' + (v/1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v/1e3).toFixed(1) + 'K' : '$' + v.toFixed(2);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const w = document.getElementById('w').value.trim();
+  btn.disabled = true; btn.textContent = 'Investigating...';
+  out.innerHTML = '<div class="card spin">Running investigation: balances, GT scores, authorities, PnL, headlines... (about 30-60s)</div>';
+  try {
+    const r = await fetch('/api/investigate?wallet=' + encodeURIComponent(w));
+    const d = await r.json();
+    if (d.error) { out.innerHTML = '<div class="card err">' + esc(d.error) + '</div>'; return; }
+    render(d);
+  } catch (e2) {
+    out.innerHTML = '<div class="card err">' + esc(String(e2)) + '</div>';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Investigate';
+  }
+});
+
+function render(d) {
+  const cites = d.citations || [];
+  const citeRef = i => '<span class="cite" title="' + esc((cites[i]?.endpoint || '') + (cites[i]?.params ? ' ?' + cites[i].params : '')) + '">[' + (i + 1) + ']</span>';
+  const briefHtml = (d.brief || []).map(b =>
+    '<h3>' + esc(b.heading) + '</h3><p>' + b.text.replace(/\[(\d+)\]/g, (m, n) => citeRef(n - 1)) + '</p>'
+  ).join('');
+  const rows = (d.verdicts || []).map(v =>
+    '<tr><td><b>' + esc(v.symbol) + '</b>' + (v.native ? ' (native SOL)' : '') + '<br><span style="color:var(--dim);font-size:11px">' + esc(v.token_address.slice(0, 10)) + '...</span></td>' +
+    '<td class="num">' + fmtUsd(v.value_usd) + '</td>' +
+    '<td class="num">' + (v.share_pct == null ? '' : v.share_pct.toFixed(1) + '%') + '</td>' +
+    '<td class="num">' + (v.price_change_24h == null ? '' : (v.price_change_24h > 0 ? '+' : '') + v.price_change_24h.toFixed(1) + '%') + '</td>' +
+    '<td class="num">' + fmtUsd(v.liquidity_usd) + '</td>' +
+    '<td class="num">' + (v.gt_score == null ? '-' : v.gt_score.toFixed(0)) + '</td>' +
+    '<td>' + (v.mint_authority ? 'YES' : 'no') + ' / ' + (v.freeze_authority ? 'YES' : 'no') + '</td>' +
+    '<td><span class="badge ' + esc(v.verdict) + '">' + esc(v.verdict) + '</span>' +
+    (v.reasons && v.reasons.length ? '<br><span style="color:var(--dim);font-size:11px">' + esc(v.reasons.join('; ')) + '</span>' : '') + '</td></tr>'
+  ).join('');
+  const steps = (d.steps || []).map(s => '<div>' + esc(s.at.slice(11, 19)) + '  ' + esc(s.label) + '</div>').join('');
+  const citesHtml = '<ol class="cites">' + cites.map(c =>
+    '<li>' + esc(c.endpoint) + (c.params ? ' ?' + esc(c.params) : '') + ' - HTTP ' + c.http + ' (' + c.ms + 'ms)</li>'
+  ).join('') + '</ol>';
+  out.innerHTML =
+    '<div class="card overall"><div><div class="score">' + esc(d.overall.score) + '<span style="font-size:15px;color:var(--dim)">/100</span></div>' +
+    '<div class="sub" style="margin:0">' + esc(d.wallet.slice(0, 8)) + '...' + esc(d.wallet.slice(-6)) + ' - ' + (d.holdings_n) + ' holdings, ' + fmtUsd(d.total_value_usd) + ' total</div></div>' +
+    '<span class="badge ' + esc(d.overall.verdict) + '">' + esc(d.overall.verdict) + '</span></div>' +
+    '<div class="card brief">' + briefHtml + '</div>' +
+    (rows ? '<div class="card"><table><tr><th>Token</th><th>Value</th><th>Share</th><th>24h</th><th>Exit liq</th><th>GT</th><th>Mint/Frz</th><th>Verdict</th></tr>' + rows + '</table></div>' : '') +
+    '<div class="card"><b style="font-size:13px">Investigation steps</b><div class="steps">' + steps + '</div></div>' +
+    '<div class="card"><b style="font-size:13px">Citations (' + cites.length + ' API calls)</b>' + citesHtml + '</div>';
+}
+</script>
+</body>
+</html>
