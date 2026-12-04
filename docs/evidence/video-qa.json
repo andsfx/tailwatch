@@ -1,0 +1,88 @@
+{
+  "verified_at": "2026-12-04T09:50:13.506487+00:00",
+  "path": "/workspace/longtail-media/tailwatch-video/tailwatch-demo.mp4",
+  "bytes": 6722544,
+  "sha256": "33f62a26c7c4540441366e775564557393b96579598020ae156aeec5a9c8413f",
+  "duration_seconds": 157.916667,
+  "video": {
+    "codec_name": "h264",
+    "profile": "High",
+    "width": 1920,
+    "height": 1080,
+    "pix_fmt": "yuv420p",
+    "r_frame_rate": "24/1",
+    "nb_frames": "3790"
+  },
+  "audio": {
+    "codec_name": "aac",
+    "profile": "LC",
+    "sample_rate": "48000",
+    "channels": 2,
+    "duration": "157.916000"
+  },
+  "decoder_exit": 0,
+  "decoder_log_bytes": 0,
+  "mean_volume_db": -20.7,
+  "max_volume_db": -1.3,
+  "scene_audio": [
+    {
+      "title": "What changed in this wallet?",
+      "mean_volume_db": -20.8
+    },
+    {
+      "title": "Start with evidence and coverage.",
+      "mean_volume_db": -20.3
+    },
+    {
+      "title": "Inspect the individual positions.",
+      "mean_volume_db": -20.3
+    },
+    {
+      "title": "Compare with the previous check.",
+      "mean_volume_db": -20.5
+    },
+    {
+      "title": "AI reviews the supplied evidence.",
+      "mean_volume_db": -20.3
+    },
+    {
+      "title": "Every check leaves a trace.",
+      "mean_volume_db": -20.4
+    },
+    {
+      "title": "Reproduce the investigation.",
+      "mean_volume_db": -19.9
+    }
+  ],
+  "frames": [
+    {
+      "time": 2,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-2s.png"
+    },
+    {
+      "time": 26,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-26s.png"
+    },
+    {
+      "time": 47,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-47s.png"
+    },
+    {
+      "time": 70,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-70s.png"
+    },
+    {
+      "time": 94,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-94s.png"
+    },
+    {
+      "time": 117,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-117s.png"
+    },
+    {
+      "time": 143,
+      "path": "/workspace/longtail-media/tailwatch-video/qa/mp4-frame-143s.png"
+    }
+  ],
+  "contact_sheet": "/workspace/longtail-media/tailwatch-video/qa/mp4-contact-sheet.jpg"
+}

@@ -1,4 +1,7 @@
 .env
+.env.*
+.tailwatch/
+live-*.json
 data/
 node_modules/
 __pycache__/

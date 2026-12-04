@@ -1,0 +1,580 @@
+{
+  "wallet": "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+  "generated_at": "2026-12-04T09:09:29.267Z",
+  "elapsed_ms": 33560,
+  "methodology": {
+    "top_holdings": 10,
+    "depth_holdings": 8,
+    "headline_window": 3,
+    "risk_points": {
+      "mint": 40,
+      "freeze": 30,
+      "thinExit": 25,
+      "belowExit": 12,
+      "lowGt": 15,
+      "veryLowGt": 8,
+      "crash": 12,
+      "pump": 8,
+      "concentrated": 10
+    },
+    "thresholds": {
+      "investigate": 40,
+      "watch": 15
+    }
+  },
+  "total_value_usd": 138187.855161037,
+  "total_holdings_reported": 3,
+  "holdings_n": 3,
+  "steps": [
+    {
+      "id": 1,
+      "label": "Load wallet token holdings (balances endpoint)",
+      "at": "2026-12-04T09:09:16.160Z"
+    },
+    {
+      "id": 2,
+      "label": "Check mint/freeze authority and GT Score per holding",
+      "at": "2026-12-04T09:09:16.962Z"
+    },
+    {
+      "id": 3,
+      "label": "Verify exit liquidity per holding",
+      "at": "2026-12-04T09:09:21.665Z"
+    },
+    {
+      "id": 4,
+      "label": "Pull realized and unrealized PnL",
+      "at": "2026-12-04T09:09:26.411Z"
+    },
+    {
+      "id": 5,
+      "label": "Scan news and insights touching these tokens",
+      "at": "2026-12-04T09:09:26.761Z"
+    },
+    {
+      "id": 6,
+      "label": "Measure the price move since each headline",
+      "at": "2026-12-04T09:09:26.925Z"
+    },
+    {
+      "id": 7,
+      "label": "Score every position and aggregate the wallet score",
+      "at": "2026-12-04T09:09:29.231Z"
+    },
+    {
+      "id": 8,
+      "label": "Compile the cited brief",
+      "at": "2026-12-04T09:09:29.234Z"
+    }
+  ],
+  "brief": [
+    {
+      "heading": "Wallet position",
+      "text": "This wallet holds 3 valued positions worth about $138,187.86. The largest exposure is SOL at $70,104.37 (50.7% of the portfolio). Native SOL held directly is worth $0.1458; it is priced through wrapped SOL.",
+      "cites": [
+        0
+      ]
+    },
+    {
+      "heading": "Needs your attention",
+      "text": "No scored position crossed WATCH. Unknown inputs do not count as passed checks. Review the position table and coverage gaps before interpreting the score.",
+      "cites": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "heading": "Headlines touching holdings",
+      "text": "One linked headline.",
+      "cites": [
+        6
+      ]
+    },
+    {
+      "heading": "Lifetime PnL",
+      "text": "The API reports wallet totals of $0 realized and $0 unrealized. 2 analyzed SPL positions have no individual PnL row; these totals do not fill those gaps.",
+      "cites": [
+        5
+      ]
+    },
+    {
+      "heading": "What the score means",
+      "text": "Wallet risk score 0/100 - NORMAL. It is value-weighted across the 3 scored positions. Inputs are mint/freeze authority, GT Score, exit liquidity against position size, price move, and concentration. This is Tail Watch's own model, not a CoinGecko field.",
+      "cites": []
+    }
+  ],
+  "verdicts": [
+    {
+      "symbol": "SOL",
+      "name": "Wrapped SOL",
+      "token_address": "So11111111111111111111111111111111111111112",
+      "native": false,
+      "value_usd": 70104.3651022468,
+      "share_pct": 50.731205734795424,
+      "balance": 1048.262285533,
+      "price_usd": 66.8767407449,
+      "price_change_24h": 1.1405839995,
+      "liquidity_usd": 6410172590.3689995,
+      "gt_score": 89.6103896103896,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "authority_status": {
+        "known": true,
+        "mint": "revoked",
+        "freeze": "revoked"
+      },
+      "realized_pnl_usd": null,
+      "unrealized_pnl_usd": null,
+      "top_pools": [
+        {
+          "address": "BuUSrDuiEm6a2ARqvyuFeJLXBa33Hokj4mAHFBWYuHay",
+          "name": "MONERO / SOL",
+          "reserve_usd": 2160675912.6602
+        },
+        {
+          "address": "EmcrVz9WW3pWc6Zty1QMQ76RCjHnSdNpj54Muv6NMvNp",
+          "name": "MONERO / SOL",
+          "reserve_usd": 2140112637.6497
+        },
+        {
+          "address": "8cMgHPCdGTUxRgxtbBWss47dVK7Qeqi6F6Y4sPmDkatZ",
+          "name": "MONERO / SOL",
+          "reserve_usd": 2109384040.0591
+        }
+      ],
+      "image": "https://coin-images.coingecko.com/coins/images/21629/large/solana.jpg?1696520989",
+      "coin_id": "wrapped-solana",
+      "verdict": "OK",
+      "reasons": [],
+      "points": 0,
+      "missing_inputs": []
+    },
+    {
+      "symbol": "QI",
+      "name": "Quantum Inu",
+      "token_address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "native": false,
+      "value_usd": 68083.3442852179,
+      "share_pct": 49.268688775780674,
+      "balance": 44737347.456592,
+      "price_usd": 0.001521845799,
+      "price_change_24h": 24.927898931,
+      "liquidity_usd": 255980.8278,
+      "gt_score": 89.0909090909091,
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "authority_status": {
+        "known": true,
+        "mint": "revoked",
+        "freeze": "revoked"
+      },
+      "realized_pnl_usd": null,
+      "unrealized_pnl_usd": null,
+      "top_pools": [
+        {
+          "address": "cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+          "name": "QI / SOL",
+          "reserve_usd": 141829.8153
+        },
+        {
+          "address": "57JmG2uos4wGFtBuerGS2azHEPBBnp8FJRgeLmnx8uXV",
+          "name": "QI / SOL",
+          "reserve_usd": 91034.4446
+        },
+        {
+          "address": "F6HVCtf8UnBiCz7nKMTGTHrDNYTmS7sbw4CgoMSN9Dr5",
+          "name": "QI / SOL",
+          "reserve_usd": 23116.5679
+        }
+      ],
+      "image": "https://coin-images.coingecko.com/coins/images/102179372/large/04a7hhafp6m3mhze5s59jiq5w9i2.?1791614028",
+      "coin_id": "quantum-inu-2",
+      "verdict": "OK",
+      "reasons": [],
+      "points": 0,
+      "missing_inputs": []
+    },
+    {
+      "symbol": "SOL",
+      "name": "Solana",
+      "token_address": "So11111111111111111111111111111111111111112",
+      "native": true,
+      "value_usd": 0.145773572487585,
+      "share_pct": 0.00010548942402912904,
+      "balance": 0.002179735,
+      "price_usd": 66.8767407449,
+      "price_change_24h": 1.1405839995,
+      "liquidity_usd": null,
+      "gt_score": null,
+      "mint_authority": null,
+      "freeze_authority": null,
+      "authority_status": {
+        "known": true,
+        "mint": "not applicable",
+        "freeze": "not applicable"
+      },
+      "realized_pnl_usd": null,
+      "unrealized_pnl_usd": null,
+      "top_pools": [],
+      "image": null,
+      "coin_id": "solana",
+      "verdict": "OK",
+      "reasons": [],
+      "points": 0
+    }
+  ],
+  "headlines": [
+    {
+      "title": "BlackRock Report Highlights Solana's Transaction Volume",
+      "url": null,
+      "at": "2026-12-04T07:55:59.372927Z",
+      "coin_id": "solana",
+      "source": "insight",
+      "snippet": "BlackRock's first smart-contract blockchain research report highlighted Solana, noting its 3.4 billion successful non-vote transactions.",
+      "price_anchor_at": "2026-12-04T08:00:00.000Z",
+      "price_at_headline": 66.89538690428425,
+      "price_now": 66.89922869079435,
+      "move_pct": 0.005742976740071566,
+      "cite": 8
+    }
+  ],
+  "citations": [
+    {
+      "step": "balances",
+      "endpoint": "/onchain/wallets/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/balances",
+      "params": "networks=solana",
+      "fields": [
+        "data.attributes.balances[].address",
+        "balance",
+        "value_usd",
+        "price_usd",
+        "h24_price_change_percentage",
+        "data.attributes.total_value_usd",
+        "data.attributes.total_holdings"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/wallets/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/balances?networks=solana",
+      "http": 200,
+      "ms": 774,
+      "error": null,
+      "observed_at": "2026-12-04T09:09:16.961Z"
+    },
+    {
+      "step": "token_info",
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+      "params": "",
+      "fields": [
+        "gt_score",
+        "mint_authority",
+        "freeze_authority",
+        "coingecko_coin_id",
+        "image_url"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112/info",
+      "http": 200,
+      "ms": 140,
+      "error": null,
+      "evidence": {
+        "token": "So11111111111111111111111111111111111111112",
+        "gt_score": 89.6103896103896,
+        "mint_authority": "no",
+        "freeze_authority": "no"
+      }
+    },
+    {
+      "step": "token_info",
+      "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/info",
+      "params": "",
+      "fields": [
+        "gt_score",
+        "mint_authority",
+        "freeze_authority",
+        "coingecko_coin_id",
+        "image_url"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/info",
+      "http": 200,
+      "ms": 138,
+      "error": null,
+      "evidence": {
+        "token": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "gt_score": 89.0909090909091,
+        "mint_authority": "no",
+        "freeze_authority": "no"
+      }
+    },
+    {
+      "step": "token_pools",
+      "endpoint": "/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112",
+      "params": "include=top_pools",
+      "fields": [
+        "included[].attributes.reserve_in_usd"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/So11111111111111111111111111111111111111112?include=top_pools",
+      "http": 200,
+      "ms": 157,
+      "error": null,
+      "evidence": {
+        "token": "So11111111111111111111111111111111111111112",
+        "reserves": [
+          2140112637.6497,
+          2109384040.0591,
+          2160675912.6602
+        ],
+        "total_top_pool_reserves_usd": 6410172590.3689995
+      }
+    },
+    {
+      "step": "token_pools",
+      "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "params": "include=top_pools",
+      "fields": [
+        "included[].attributes.reserve_in_usd"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ?include=top_pools",
+      "http": 200,
+      "ms": 174,
+      "error": null,
+      "evidence": {
+        "token": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "reserves": [
+          141829.8153,
+          91034.4446,
+          23116.5679
+        ],
+        "total_top_pool_reserves_usd": 255980.8278
+      }
+    },
+    {
+      "step": "wallet_pnl",
+      "endpoint": "/onchain/wallets/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/pnl",
+      "params": "networks=solana",
+      "fields": [
+        "data.attributes.token_stats[].address",
+        "realized_pnl_usd",
+        "unrealized_pnl_usd",
+        "total_realized_pnl_usd",
+        "total_unrealized_pnl_usd"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/onchain/wallets/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/pnl?networks=solana",
+      "http": 200,
+      "ms": 349,
+      "error": null
+    },
+    {
+      "step": "news",
+      "endpoint": "/news",
+      "params": "per_page=20",
+      "fields": [
+        "title",
+        "related_coin_ids",
+        "posted_at",
+        "url",
+        "source_name"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/news?per_page=20",
+      "http": 200,
+      "ms": 56,
+      "error": null
+    },
+    {
+      "step": "insights",
+      "endpoint": "/insights",
+      "params": "per_page=20",
+      "fields": [
+        "title",
+        "related_coin_ids",
+        "posted_at",
+        "description"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/insights?per_page=20",
+      "http": 200,
+      "ms": 80,
+      "error": null
+    },
+    {
+      "step": "market_chart_range",
+      "endpoint": "/coins/solana/market_chart/range",
+      "params": "vs_currency=usd&from=1796370959&to=1796375366",
+      "fields": [
+        "prices[]"
+      ],
+      "url": "https://pro-api.coingecko.com/api/v3/coins/solana/market_chart/range?vs_currency=usd&from=1796370959&to=1796375366",
+      "http": 200,
+      "ms": 96,
+      "error": null
+    }
+  ],
+  "overall": {
+    "score": 0,
+    "verdict": "NORMAL",
+    "level": "normal"
+  },
+  "coverage": {
+    "scored_positions": 3,
+    "unscored_positions": 0,
+    "unscored_value_usd": 0,
+    "scored_share_pct": 100,
+    "unscored_share_pct": 0
+  },
+  "data_quality": {
+    "failed_calls": [],
+    "unknowns": [
+      "no PnL row for SOL",
+      "no PnL row for QI"
+    ],
+    "checks_run": [
+      "balances",
+      "insights",
+      "market_chart_range",
+      "news",
+      "token_info",
+      "token_pools",
+      "wallet_pnl"
+    ],
+    "checks_skipped": [],
+    "warnings": []
+  },
+  "pnl_totals": {
+    "realized_pnl_usd": 0,
+    "unrealized_pnl_usd": 0
+  },
+  "ai_brief": {
+    "status": "ok",
+    "model": "piwxy/deepseek-v4.1-flash:free",
+    "scope": "Reviews supplied provider observations only. No model-selected network calls or independent checks were executed. Follow-ups are pending read-only questions. The rules score and verdicts are unchanged.",
+    "execution": {
+      "mode": "supplied_evidence_only",
+      "independent_execution": false,
+      "model_selected_network_calls": false
+    },
+    "findings": [
+      {
+        "focus": "liquidity",
+        "heading": "Thin QI pool depth",
+        "interpretation": "QI's reported pool reserves look modest against its wallet position, while SOL pools appear deep.",
+        "rationale": "Exit capacity, not headline value, is the main unresolved risk for this concentrated holding.",
+        "caveat": "Reserve figures do not establish executable routes, slippage, or realized proceeds.",
+        "cites": [
+          "C5",
+          "C1",
+          "C4"
+        ]
+      }
+    ],
+    "follow_up_tasks": [
+      {
+        "gap_id": "G3",
+        "question": "What executable route depth and slippage would apply to the reported QI position across its pools?",
+        "why": "It tests whether the reported wallet value is achievable under observed liquidity.",
+        "cites": [
+          "C4",
+          "C5"
+        ],
+        "status": "pending"
+      }
+    ],
+    "caveats": [
+      "Provider observations are unverified, and missing position PnL plus untested execution depth leave the picture incomplete."
+    ],
+    "citations": [
+      {
+        "id": "C1",
+        "citation_index": 0,
+        "kind": "balances",
+        "state": "observed",
+        "facts": {
+          "total_value_usd": 138187.855161037,
+          "total_holdings_reported": 3,
+          "positions": [
+            {
+              "token": "So11111111111111111111111111111111111111112",
+              "label": "SOL",
+              "native": false,
+              "value_usd": 70104.3651022468,
+              "balance": 1048.262285533,
+              "price_usd": 66.8767407449,
+              "daily_price_change_pct": 1.1405839995
+            },
+            {
+              "token": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+              "label": "QI",
+              "native": false,
+              "value_usd": 68083.3442852179,
+              "balance": 44737347.456592,
+              "price_usd": 0.001521845799,
+              "daily_price_change_pct": 24.927898931
+            },
+            {
+              "token": "So11111111111111111111111111111111111111112",
+              "label": "SOL",
+              "native": true,
+              "value_usd": 0.145773572487585,
+              "balance": 0.002179735,
+              "price_usd": 66.8767407449,
+              "daily_price_change_pct": 1.1405839995
+            }
+          ]
+        }
+      },
+      {
+        "id": "C4",
+        "citation_index": 3,
+        "kind": "token_pools",
+        "state": "observed",
+        "facts": {
+          "token": "So11111111111111111111111111111111111111112",
+          "top_pool_reserves_usd": [
+            2140112637.6497,
+            2109384040.0591,
+            2160675912.6602
+          ],
+          "total_top_pool_reserves_usd": 6410172590.3689995
+        }
+      },
+      {
+        "id": "C5",
+        "citation_index": 4,
+        "kind": "token_pools",
+        "state": "observed",
+        "facts": {
+          "token": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+          "top_pool_reserves_usd": [
+            141829.8153,
+            91034.4446,
+            23116.5679
+          ],
+          "total_top_pool_reserves_usd": 255980.8278
+        }
+      }
+    ],
+    "gaps": [
+      {
+        "id": "G3",
+        "kind": "execution_depth",
+        "detail": "Top-pool reserves do not establish executable route depth or slippage; those checks have not run.",
+        "cites": [
+          "C4",
+          "C5"
+        ]
+      }
+    ],
+    "requests": 1,
+    "validation": {
+      "schema": "passed",
+      "citations": "allowlisted",
+      "quantitative_prose": "rejected",
+      "gap_links": "checked"
+    },
+    "elapsed_ms": 20453
+  },
+  "delta": {
+    "baseline_at": "2026-12-04T09:01:44.950Z",
+    "current_at": "2026-12-04T09:09:29.267Z",
+    "changes": [],
+    "value_change_usd": 19.180145999998786,
+    "score_change": 0,
+    "note": "Compares consecutive successful balance observations. Value changes combine price and balance effects. The analyzed set is capped at ten positions; removals do not establish sales. Changes shown: >=5% and >=$1 for value/liquidity, >=5 points for GT Score, and verdict/authority changes."
+  }
+}
