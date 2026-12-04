@@ -82,25 +82,32 @@ async function investigate(wallet) {
 
   // S1: wallet balances (Analyst)
   await step(1, 'Load wallet holdings (balances endpoint)');
-  const b = await call('balances', `/onchain/wallets/${wallet}/balances`, { q: 'networks=solana', fields: ['data.items[].token_address', 'value_usd', 'price_usd', 'change_24h'] });
+  const b = await call('balances', `/onchain/wallets/${wallet}/balances`, { q: 'networks=solana', fields: ['data.attributes.balances[].address', 'value_usd', 'price_usd', 'h24_price_change_percentage', 'total_value_usd', 'total_holdings'] });
   let citeIdx = pushCite(b.cite);
-  const items = b.data?.data?.items || [];
+  const bAttrs = b.data?.data?.attributes || {};
+  const items = bAttrs.balances || [];
+  const totalHoldingsReported = bAttrs.total_holdings ?? null;
+  const totalValueReported = num(bAttrs.total_value_usd);
   const holdings = items
-    .filter((it) => it.token_address !== NATIVE_SOL || (num(it.value_usd) ?? 0) > 0)
-    .map((it) => ({
-      token_address: it.token_address === NATIVE_SOL ? WRAPPED_SOL : it.token_address,
-      native: it.token_address === NATIVE_SOL,
-      symbol: it.token_symbol || null, name: it.token_name || null,
-      balance: num(it.balance), price_usd: num(it.price_usd),
-      value_usd: num(it.value_usd), price_change_24h: num(it.change_24h) ?? num(it.price_change_24h?.h24),
-      liquidity_usd: num(it.pool_usd) ?? num(it.liquidity_usd),
-    }))
+    .map((it) => {
+      const addr = it.address || it.token_address || null;
+      return {
+        token_address: addr === NATIVE_SOL ? WRAPPED_SOL : addr,
+        native: addr === NATIVE_SOL,
+        symbol: it.symbol || it.token_symbol || null, name: it.name || it.token_name || null,
+        coin_id: it.coingecko_coin_id || null,
+        balance: num(it.balance), price_usd: num(it.price_usd),
+        value_usd: num(it.value_usd), price_change_24h: num(it.h24_price_change_percentage) ?? num(it.change_24h),
+        liquidity_usd: null,
+      };
+    })
+    .filter((h) => h.token_address)
     .filter((h) => (h.value_usd ?? 0) > 0.5 || h.native)
     .sort((x, y) => (y.value_usd ?? 0) - (x.value_usd ?? 0));
   const top = holdings.slice(0, 10);
-  const totalValue = holdings.reduce((s, h) => s + (h.value_usd ?? 0), 0);
+  const totalValue = totalValueReported ?? holdings.reduce((s, h) => s + (h.value_usd ?? 0), 0);
   if (!top.length) {
-    return { wallet, generated_at: new Date().toISOString(), total_value_usd: totalValue, holdings_n: holdings.length, steps, brief: [], verdicts: [], citations, overall: { verdict: 'EMPTY', score: 0 }, note: 'No valued holdings returned for this wallet.' };
+    return { wallet, generated_at: new Date().toISOString(), total_value_usd: totalValue, total_holdings_reported: totalHoldingsReported, holdings_n: holdings.length, steps, brief: [], verdicts: [], citations, overall: { verdict: 'EMPTY', score: 0 }, note: 'No valued holdings returned for this wallet.' };
   }
 
   // S2: per-holding token info (GT Score + mint/freeze authority) - top 8 to bound runtime
@@ -133,14 +140,16 @@ async function investigate(wallet) {
 
   // S4: wallet PnL
   await step(4, 'Pull realized/unrealized PnL');
-  const pnl = await call('wallet_pnl', `/onchain/wallets/${wallet}/pnl`, { q: 'networks=solana', fields: ['data.pnl_items[].realized_profit_usd', 'unrealized_profit_usd'] });
+  const pnl = await call('wallet_pnl', `/onchain/wallets/${wallet}/pnl`, { q: 'networks=solana', fields: ['data.attributes.token_stats[].address', 'realized_pnl_usd', 'unrealized_pnl_usd', 'total_realized_pnl_usd', 'total_unrealized_pnl_usd'] });
   pushCite(pnl.cite);
-  const pnlItems = pnl.data?.data?.pnl_items || pnl.data?.data?.items || [];
-  const pnlByToken = new Map(pnlItems.map((x) => [x.token_address, x]));
+  const pnlAttrs = pnl.data?.data?.attributes || {};
+  const pnlItems = pnlAttrs.token_stats || [];
+  const pnlByToken = new Map(pnlItems.map((x) => [x.address, x]));
+  const walletTotals = { realized_pnl_usd: num(pnlAttrs.total_realized_pnl_usd), unrealized_pnl_usd: num(pnlAttrs.total_unrealized_pnl_usd) };
   for (const h of top) {
-    const p = pnlByToken.get(h.token_address) || {};
-    h.realized_pnl_usd = num(p.realized_profit_usd);
-    h.unrealized_pnl_usd = num(p.unrealized_profit_usd);
+    const p = pnlByToken.get(h.token_address) || pnlByToken.get(h.native ? NATIVE_SOL : '') || {};
+    h.realized_pnl_usd = num(p.realized_pnl_usd);
+    h.unrealized_pnl_usd = num(p.unrealized_pnl_usd);
   }
 
   // S5: news + insights linked via coin ids
@@ -148,21 +157,21 @@ async function investigate(wallet) {
   const coinIds = [...new Set(top.filter((h) => h.coin_id).map((h) => h.coin_id))].slice(0, 6);
   const headlines = [];
   if (coinIds.length) {
-    const news = await call('news', `/news`, { q: `per_page=30&coin_ids=${coinIds.join(',')}`, fields: ['title', 'related_coin_ids', 'updated_at', 'url'] });
+    const news = await call('news', `/news`, { q: `per_page=30`, fields: ['title', 'related_coin_ids', 'posted_at', 'url'] });
     pushCite(news.cite);
-    for (const n of (news.data?.data || []).slice(0, 10)) {
+    for (const n of (news.data || []).slice(0, 40)) {
       const ids = n.related_coin_ids || [];
       const hit = coinIds.find((c) => ids.includes(c));
       if (!hit) continue;
-      headlines.push({ title: n.title, url: n.url, at: n.updated_at || n.published_at, coin_id: hit, source: 'news' });
+      headlines.push({ title: n.title, url: n.url, at: n.posted_at, coin_id: hit, source: n.source_name || 'news' });
     }
-    const ins = await call('insights', `/insights`, { q: `per_page=10&coin_ids=${coinIds.join(',')}`, fields: ['title', 'related_coin_ids', 'sentiment'] });
+    const ins = await call('insights', `/insights`, { q: `per_page=30`, fields: ['title', 'related_coin_ids', 'posted_at', 'description'] });
     pushCite(ins.cite);
-    for (const n of (ins.data?.data || ins.data || []).slice(0, 6)) {
+    for (const n of (ins.data || []).slice(0, 40)) {
       const ids = n.related_coin_ids || [];
       const hit = coinIds.find((c) => ids.includes(c));
       if (!hit) continue;
-      headlines.push({ title: n.title || n.subject, url: n.url || null, at: n.updated_at || null, coin_id: hit, source: 'insight', sentiment: n.sentiment || null });
+      headlines.push({ title: n.title, url: null, at: n.posted_at, coin_id: hit, source: 'insight', snippet: (n.description || '').slice(0, 160) });
     }
   }
 
@@ -215,8 +224,22 @@ async function investigate(wallet) {
     B('Headlines touching holdings', headlines.slice(0, 3).map((hl) => `"${hl.title}" (${hl.source}, ${hl.at ? hl.at.slice(0, 10) : 'date n/a'})${hl.move_pct != null ? ` - ${hl.coin_id} moved ${hl.move_pct > 0 ? '+' : ''}${hl.move_pct.toFixed(1)}% since it dropped` : ''}`).join(' | '), citations.map((c, i) => i).filter((i) => ['news', 'insights', 'market_chart_range'].includes(citations[i].step)));
   }
   B('Overall', `Wallet risk score ${overall.score}/100 - ${overall.verdict}. Score is Tail Watch's own calculation from the cited fields (mint/freeze authority, GT Score, exit liquidity vs position, volatility); it is not a Coingecko field.`, []);
+  if (walletTotals.realized_pnl_usd != null || walletTotals.unrealized_pnl_usd != null) {
+    B('Wallet PnL', `Across all tokens this wallet's lifetime PnL is ${walletTotals.realized_pnl_usd != null ? fmtUsd(walletTotals.realized_pnl_usd) + ' realized' : 'no realized data'}${walletTotals.unrealized_pnl_usd != null ? ` and ${fmtUsd(walletTotals.unrealized_pnl_usd)} unrealized` : ''}.`, [citations.indexOf(pnl.cite)]);
+  }
 
-  return { wallet, generated_at: new Date().toISOString(), total_value_usd: totalValue, holdings_n: holdings.length, steps, brief, verdicts, headlines, citations, overall };
+  // Data quality: what the API could not answer, shown instead of guessing
+  const failed = citations.filter((c) => c.http !== 200).map((c) => `${c.step} (HTTP ${c.http})`);
+  const unknowns = [];
+  for (const h of top) {
+    if (!h.native && h.gt_score == null) unknowns.push(`GT Score unknown for ${h.symbol || h.token_address.slice(0, 6)}`);
+    if (!h.native && h.liquidity_usd == null) unknowns.push(`exit liquidity unknown for ${h.symbol || h.token_address.slice(0, 6)}`);
+    if (h.realized_pnl_usd == null && h.unrealized_pnl_usd == null && !h.native) unknowns.push(`no PnL row for ${h.symbol || h.token_address.slice(0, 6)}`);
+  }
+  if (totalHoldingsReported != null && totalHoldingsReported > holdings.length) unknowns.push(`API returned the top ${holdings.length} holdings of ${totalHoldingsReported} total; the rest are dust and not risk-scored`);
+  const data_quality = { failed_calls: failed, unknowns: unknowns.slice(0, 12) };
+
+  return { wallet, generated_at: new Date().toISOString(), total_value_usd: totalValue, total_holdings_reported: totalHoldingsReported, holdings_n: holdings.length, steps, brief, verdicts, headlines, citations, overall, data_quality, pnl_totals: walletTotals };
 }
 
 // ---------- http server ----------

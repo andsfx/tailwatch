@@ -96,10 +96,15 @@ function render(d) {
   ).join('') + '</ol>';
   out.innerHTML =
     '<div class="card overall"><div><div class="score">' + esc(d.overall.score) + '<span style="font-size:15px;color:var(--dim)">/100</span></div>' +
-    '<div class="sub" style="margin:0">' + esc(d.wallet.slice(0, 8)) + '...' + esc(d.wallet.slice(-6)) + ' - ' + (d.holdings_n) + ' holdings, ' + fmtUsd(d.total_value_usd) + ' total</div></div>' +
+    '<div class="sub" style="margin:0">' + esc(d.wallet.slice(0, 8)) + '...' + esc(d.wallet.slice(-6)) + ' - ' + esc(String(d.holdings_n ?? '0')) + ' valued positions' + (d.total_holdings_reported ? ' (API reports ' + esc(String(d.total_holdings_reported)) + ' total)' : '') + ', ' + fmtUsd(d.total_value_usd) + ' total - checked ' + esc(d.generated_at.replace('T', ' ').slice(0, 16)) + ' UTC</div></div>' +
     '<span class="badge ' + esc(d.overall.verdict) + '">' + esc(d.overall.verdict) + '</span></div>' +
     '<div class="card brief">' + briefHtml + '</div>' +
     (rows ? '<div class="card"><table><tr><th>Token</th><th>Value</th><th>Share</th><th>24h</th><th>Exit liq</th><th>GT</th><th>Mint/Frz</th><th>Verdict</th></tr>' + rows + '</table></div>' : '') +
+    (d.data_quality && (d.data_quality.unknowns.length || d.data_quality.failed_calls.length) ?
+      '<div class="card"><b style="font-size:13px">Data quality</b><div class="steps">' +
+      (d.data_quality.failed_calls.length ? d.data_quality.failed_calls.map(x => '<div class="err">failed call: ' + esc(x) + '</div>').join('') : '') +
+      d.data_quality.unknowns.map(x => '<div>unknown: ' + esc(x) + '</div>').join('') +
+      '</div></div>' : '') +
     '<div class="card"><b style="font-size:13px">Investigation steps</b><div class="steps">' + steps + '</div></div>' +
     '<div class="card"><b style="font-size:13px">Citations (' + cites.length + ' API calls)</b>' + citesHtml + '</div>';
 }
