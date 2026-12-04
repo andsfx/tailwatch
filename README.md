@@ -27,7 +27,7 @@ The interface is read-only with respect to the chain: no wallet connection, sign
 ```bash
 git clone https://github.com/andsfx/tailwatch.git
 cd tailwatch
-cp env.example .env
+cp .env.example .env
 ```
 
 Set `COINGECKO_API_KEY` privately in `.env`, using an unquoted `KEY=value` entry, then start:
@@ -55,7 +55,9 @@ Set all three `TAILWATCH_LLM_*` values to enable review, either as unquoted entr
 
 ## Recorded demo
 
-[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json)
+The [official track listing](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) requires a video hosted on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 there and put that URL in the form; the MP4 links here are review/download copies. Publication to an accepted video host is still pending.
+
+[Watch the demo](https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4) · [Repository MP4](docs/demo.mp4) · [Video QA record](docs/evidence/video-qa.json) · [Public asset verification](docs/evidence/public-assets.json)
 
 **2m 37.9s** (157.916667 seconds), within the three-minute limit. The MP4 is 1920 x 1080 at 24 fps, with H.264 video and AAC stereo audio at 48 kHz; a complete FFmpeg decode passed.
 
@@ -72,7 +74,7 @@ The video combines section screenshots with English narration, rendered on the w
 
 The latest public end-to-end capture below took 33.560 seconds, including 20.453 seconds for the optional review. Earlier base reports are dated separately. Latency varies with upstream requests, retries and plan limits. The optional review has its own 35-second deadline; the UI has a 180-second request timeout.
 
-## How CoinGecko and Solana are used
+## How CoinGecko API is used
 
 CoinGecko is the sole market/onchain data provider. The server calls `https://pro-api.coingecko.com/api/v3`, authenticating server-side with `x-cg-pro-api-key`. Paths below are relative to that base.
 
@@ -85,6 +87,8 @@ CoinGecko is the sole market/onchain data provider. The server calls `https://pr
 | `/news` | `per_page=20`; locally matches the latest returned page to selected holding coin IDs. |
 | `/insights` | `per_page=20`; locally matches the latest returned page to selected holding coin IDs. |
 | `/coins/{coin_id}/market_chart/range` | `vs_currency=usd`, `from`, `to`; available price samples after a matched headline's timestamp. |
+
+## How Solana is used
 
 Solana determines the wallet/network, SPL token addresses, authority checks and pool relationships. Native SOL is recognized by `11111111111111111111111111111111`; its report token identifier is mapped to wrapped SOL (`So11111111111111111111111111111111111111112`) while retaining `native: true`. Native SOL skips SPL authority and pool checks. An actual wrapped-SOL holding remains a non-native SPL position and receives those checks.
 
@@ -227,61 +231,25 @@ The browser requests new data when **Investigate** is pressed. It does not prelo
 
 ## Screenshots
 
-All nine release section screenshots are included below. They document the public report generated at `2026-12-04T09:09:29.267Z`; a later live request can return different observations.
+Four release highlights appear below. The [full section gallery](docs/SCREENSHOTS.md) preserves all 9 captures and their provenance. They document the real capture generated at `2026-12-04T09:09:29.267Z`; later live observations can differ.
+
+The AI review uses supplied evidence only. It has no tools or independent execution; follow-up questions remain pending.
 
 ### 1. Wallet summary
 
-![Tail Watch score, portfolio summary and investigation coverage](docs/screenshots/summary.png)
+![Tail Watch: Wallet summary](docs/screenshots/summary.png)
 
-Read the score together with scored positions, unscored value, report time and API status.
+### 2. Position checks
 
-### 2. Position-level checks
+![Tail Watch: Position checks](docs/screenshots/positions.png)
 
-![Tail Watch positions with value, price move, pool reserves, GT Score, authorities and verdict](docs/screenshots/positions.png)
+### 3. Optional AI evidence review
 
-Native SOL and SPL positions have different applicable checks; unknown inputs remain visible.
-
-### 3. Observed changes
-
-![Tail Watch comparison against the previous successful balance observation](docs/screenshots/changes.png)
-
-The baseline and display thresholds matter; no qualifying changes is a valid result.
+![Tail Watch: Optional AI evidence review](docs/screenshots/ai-review.png)
 
 ### 4. Source-call citations
 
-![Tail Watch CoinGecko API citation rows](docs/screenshots/citations.png)
-
-Citations identify requested endpoints and parameters; the JSON additionally exposes fields, errors and available extracted evidence.
-
-### 5. Optional AI evidence review
-
-![Tail Watch optional AI review with cited findings, caveats and pending follow-up questions](docs/screenshots/ai-review.png)
-
-The review uses supplied evidence only. Citation checks and pending questions do not imply independent execution.
-
-### 6. Coverage and gaps
-
-![Tail Watch scored coverage, missing PnL rows and data gaps](docs/screenshots/coverage.png)
-
-Scored value and missing position PnL describe different coverage limits.
-
-### 7. Deterministic findings
-
-![Tail Watch deterministic base findings with source-call links](docs/screenshots/findings.png)
-
-The base brief is generated by deterministic orchestration and remains separate from the optional AI review.
-
-### 8. Investigation trace
-
-![Tail Watch timestamped deterministic investigation trace from holdings retrieval to the cited brief](docs/screenshots/trace.png)
-
-The trace records the base pipeline's steps and timestamps; it does not show autonomous model execution.
-
-### 9. Mobile summary
-
-![Tail Watch wallet summary in the 390px mobile capture](docs/screenshots/mobile.png)
-
-The captured 390px viewport also had a 390px document scroll width.
+![Tail Watch: Source-call citations](docs/screenshots/citations.png)
 
 ## Source, verification and attribution
 

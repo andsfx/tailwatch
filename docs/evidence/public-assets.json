@@ -1,0 +1,64 @@
+{
+  "checked_at": "2026-12-04T10:43:05.214000+00:00",
+  "scope": "Public asset transport and HTML source verification; no new application investigation or collection was performed.",
+  "media": [
+    {
+      "repo": "tailwatch",
+      "kind": "preview",
+      "url": "https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4",
+      "head": {
+        "status": 200,
+        "content_length": "6722544",
+        "content_type": "video/mp4"
+      },
+      "range": {
+        "status": 206,
+        "content_range": "bytes 0-1023/6722544",
+        "bytes": 1024
+      },
+      "get": {
+        "bytes": 6722544,
+        "sha256": "33f62a26c7c4540441366e775564557393b96579598020ae156aeec5a9c8413f"
+      },
+      "bytes_match": true,
+      "sha256_match": true,
+      "range_ok": true,
+      "ok": true
+    },
+    {
+      "repo": "tailwatch",
+      "kind": "github",
+      "url": "https://raw.githubusercontent.com/andsfx/tailwatch/refs/heads/main/docs/demo.mp4",
+      "head": {
+        "status": 200,
+        "content_length": "6722544",
+        "content_type": "application/octet-stream"
+      },
+      "range": {
+        "status": 206,
+        "content_range": "bytes 0-1023/6722544",
+        "bytes": 1024
+      },
+      "get": {
+        "bytes": 6722544,
+        "sha256": "33f62a26c7c4540441366e775564557393b96579598020ae156aeec5a9c8413f"
+      },
+      "bytes_match": true,
+      "sha256_match": true,
+      "range_ok": true,
+      "ok": true
+    }
+  ],
+  "app": {
+    "repo": "tailwatch",
+    "url": "https://leasing-pumps-memo-certain.trycloudflare.com/tailwatch/",
+    "status": 200,
+    "bytes": 27271,
+    "coingecko_link_present": true,
+    "worker_ui_sha256": "0306b10c7125ad070a3e16056023f773f1581078c3ec09b10429ad1ff97571b4",
+    "public_ui_sha256": "0306b10c7125ad070a3e16056023f773f1581078c3ec09b10429ad1ff97571b4",
+    "worker_ui_matches": true,
+    "ok": true
+  },
+  "all_ok": true
+}

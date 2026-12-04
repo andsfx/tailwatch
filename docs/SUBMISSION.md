@@ -28,7 +28,9 @@ This is a temporary Cloudflare quick-tunnel preview. Its origin can change after
 
 ## Demo video
 
-Browser playback URL for the form:
+**Video-host upload pending.** The [official track listing](https://superteam.fun/earn/listing/long-tail-ai-agents-with-coingecko-data) requires a video on **YouTube, Loom or X**, viewable by anyone with the link. Andy must upload the MP4 and use the resulting hosted URL in the form. No accepted-host URL has been supplied yet.
+
+MP4 preview for review and download:
 
 https://leasing-pumps-memo-certain.trycloudflare.com/longtail-media/tailwatch-demo.mp4
 
@@ -36,7 +38,7 @@ GitHub MP4 download:
 
 https://github.com/andsfx/tailwatch/raw/refs/heads/main/docs/demo.mp4
 
-[Repository video](demo.mp4) · [Video QA record](evidence/video-qa.json)
+[Repository video](demo.mp4) · [Video QA record](evidence/video-qa.json) · [Public asset verification](evidence/public-assets.json)
 
 Duration: **157.916667 seconds (2m 37.9s)**, within the three-minute limit. Format: **1920 x 1080 at 24 fps**, H.264 video and AAC stereo audio at 48 kHz. The rendered MP4 passed a complete FFmpeg decode.
 
@@ -119,7 +121,7 @@ As of 2026-12-04, the deployed service selects this free model through an existi
 
 ## Reproducing the project
 
-Use Node.js 20+ and a CoinGecko Pro API key with the required endpoint access; the release environment uses an Analyst-plan key. Clone the public repository, copy `env.example` to `.env`, set `COINGECKO_API_KEY` privately and run `npm start`. There are zero package dependencies and no frontend build step. Configuration, local HTTP endpoints, exact rules and failure behavior are documented in the [README](../README.md).
+Use Node.js 20+ and a CoinGecko Pro API key with the required endpoint access; the release environment uses an Analyst-plan key. Clone the public repository, copy `.env.example` to `.env`, set `COINGECKO_API_KEY` privately and run `npm start`. There are zero package dependencies and no frontend build step. Configuration, local HTTP endpoints, exact rules and failure behavior are documented in the [README](../README.md).
 
 For optional review, set all three `TAILWATCH_LLM_BASE_URL`, `TAILWATCH_LLM_MODEL` and `TAILWATCH_LLM_API_KEY` in `.env` or export them in the process environment. The base URL is an OpenAI-compatible API root; Tail Watch appends `/chat/completions`. There is no default provider or fallback, and keys stay server-side. A separate `.env.ai` file is a deployed systemd `EnvironmentFile` convention only; the app natively reads `.env` and process environment values.
 
@@ -139,7 +141,7 @@ For optional review, set all three `TAILWATCH_LLM_BASE_URL`, `TAILWATCH_LLM_MODE
 | Investigation trace | [trace.png](screenshots/trace.png) |
 | Mobile summary at 390px | [mobile.png](screenshots/mobile.png) |
 
-All nine section screenshots are included in the repository and embedded in the [README](../README.md#screenshots). They document the public report generated at `2026-12-04T09:09:29.267Z`; a later live request can differ.
+All nine section screenshots are included in the [full section gallery](SCREENSHOTS.md). The [README](../README.md#screenshots) embeds four highlights. They document the public report generated at `2026-12-04T09:09:29.267Z`; a later live request can differ.
 
 ## Team and X handles - HUMAN REQUIRED
 
@@ -153,6 +155,6 @@ Tail Watch is a wallet-centered investigation and comparison tool intended for t
 
 ## Final human handoff
 
-The video and section screenshots are included. Andy must enter the confirmed team/X details, review the final answers and media, check the links at submission time, and manually submit through the official event page. No entry has been submitted or approved by this package.
+The MP4 and section screenshots are included. Andy must upload the MP4 to YouTube, Loom or X with link access, enter that hosted video URL and the confirmed team/X details, review the answers and media, check the live links at submission time, and submit manually through the official event page. Video-host publication and form submission remain pending. No entry has been submitted or approved by this package.
 
 Market and onchain data attribution: [CoinGecko API](https://www.coingecko.com/en/api).
